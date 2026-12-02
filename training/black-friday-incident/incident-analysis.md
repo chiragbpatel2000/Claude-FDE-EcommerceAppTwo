@@ -37,7 +37,7 @@ Ten orders carrying stacked discounts of `[20, 5]` were declined by the payment 
 
 Checkout and the payment side compute the stacked-discount total differently, and rounding makes the result differ by one cent. A single discount rounds identically on both sides, so only `[20, 5]` fails.
 
-The checkout agent's worked example: applying 20% then 5% in sequence with rounding at each step gives 38.06 on a 50.07 cart, while treating the stack as an additive 25% gives 37.55. The payment side's actual calculation does not appear in any log, so this is an inference.
+Confirmed in `discount.js`: checkout's `calculateStackedTotal` rounded to the cent after every discount step, while payment-gateway's integrity check (`calculatePreciseTotal`) applies one combined multiplier and rounds once. On a 50.07 cart with `[20, 5]` that gives 38.06 vs 38.05. (An earlier draft of this report guessed an additive 25% on the payment side; that was wrong.) The logs alone do not show the payment side's calculation; the code does.
 
 Likely trigger: a `[20, 5]` stacking promo that went live around 05:40, or a mixed deploy with two app versions computing totals differently.
 
@@ -55,5 +55,5 @@ The inventory slowness started with the volume spike, stayed below any failure t
 1. Check pricing/promo config and deploy history for 05:30-05:40Z.
 2. Pull the payment service's computed totals for the 10 failed orders and compare with checkout's.
 3. Release or retry stock reservations for the 10 declined orders.
-4. Fix: one shared function for discount stacking and rounding (apply in sequence, round once), used by both services. This mirrors how the shipping rule is meant to be shared.
+4. Fix (applied in `discount.js`): `calculateStackedTotal` now delegates to `calculatePreciseTotal`, so checkout rounds once, matching the gateway. Verified identical across subtotals $1.00-$500.00 and six discount combinations. Longer term, have both services import the same function instead of duplicating the logic.
 5. Add a regression test for stacked discounts `[20, 5]` and other combinations.
