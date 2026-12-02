@@ -9,7 +9,7 @@ npm run dev             # Express + Vite middleware on one port (http://localhos
 npm run build           # vite build -> dist/
 npm start               # production: Express serves dist/ and /api (run build first)
 npm run lint            # oxlint
-npm test                # vitest run (all 106 tests)
+npm test                # vitest run (all 109 tests)
 npm run test:coverage   # enforces thresholds in vite.config.js (90% lines/statements, 85% functions, 80% branches)
 npx vitest run tests/pages.test.jsx -t "sorts by low"   # single file / single test
 ```
